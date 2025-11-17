@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Quest: The Female Founder Journey</title>
+    
+
+<script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Dark background */
+            color: #c9d1d9; /* Light text */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-container {
+            max-width: 800px;
+            width: 95%;
+            padding: 1.5rem;
+            background-color: #161b22; /* Slightly lighter card background */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 1rem;
+            border: 1px solid #30363d;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.5rem; /* py-4 px-6 */
+            border-radius: 0.75rem; /* rounded-xl */
+            font-weight: 600; /* font-semibold */
+            transition: all 0.2s ease-in-out;
+            background-color: #4f46e5; /* bg-indigo-600 */
+            color: #ffffff; /* text-white */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+            margin-bottom: 0.75rem;
+        }
+        .btn:hover {
+            background-color: #4338ca; /* hover:bg-indigo-700 */
+        }
+
+        .choice-btn {
+            display: block; /* This is the key fix to force stacking */
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 1rem; /* py-3 px-4 */
+            border-radius: 0.5rem; /* rounded-lg */
+            border: 1px solid #4b5563; /* border-gray-600 */
+            background-color: #1f2937; /* bg-gray-800 */
+            color: #e5e7eb; /* text-gray-200 */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .choice-btn:hover {
+            background-color: #374151; /* hover:bg-gray-700 */
+        }
+
+        .feedback {
+            border-left: 4px solid #6366f1; /* border-l-4 border-indigo-500 */
+            padding-left: 1rem; /* pl-4 */
+            padding-top: 0.5rem; /* py-2 */
+            padding-bottom: 0.5rem; /* py-2 */
+            margin-top: 1rem; /* my-4 */
+            margin-bottom: 1rem; /* my-4 */
+            color: #d1d5db; /* text-gray-300 */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-content" class="game-container">
+        
+
+</div>
+
+    <script>
+        // --- Game State and Initialization ---
+        let scores = {
+            FCS: 0, // Founder Confidence Score
+            OSS: 0, // Operational Stability Score
+            FHS: 0, // Financial Health Score
+            MTS: 0, // Market Traction Score
+        };
+        let currentPath = '';
+
+        const scoreLabels = {
+            FCS: 'Founder Confidence',
+            OSS: 'Operational Stability',
+            FHS: 'Financial Health',
+            MTS: 'Market Traction',
+        };
+
+        const scoreChanges = {
+            // --- BUSINESS PATH SCORING ---
+            'Business_20_A': { OSS: 1, MTS: 1 },
+            'Business_20_B': { FCS: 1, OSS: -1, FHS: 1 },
+            'Business_21_A': { FCS: -1, OSS: 1, MTS: -1 },
+            'Business_21_B': { FCS: 1, MTS: 1 },
+            'Business_22_A': { FCS: 1, OSS: -1, FHS: 1 },
+            'Business_22_B': { OSS: 1, FHS: -1 },
+            'Business_23_A': { FCS: 1, OSS: 1, FHS: -1 },
+            'Business_23_B': { OSS: -1, FHS: -1, MTS: 1 },
+            'Business_24_A': { OSS: 2, MTS: 1 },
+            'Business_24_B': { OSS: -1, MTS: 2 },
+            'Business_24_C': { FHS: 2, MTS: -1 },
+            'Business_25_A': { FCS: 2, MTS: -1 },
+            'Business_25_B': { FCS: -1, MTS: 1 },
+            'Business_26_A': { FHS: 2, MTS: -1 },
+            'Business_26_B': { FHS: -2, MTS: 2 },
+            'Business_28_A': { OSS: 2, FHS: -1 },
+            'Business_28_B': { FCS: 1, OSS: -2 },
+
+            // --- ENGINEERING PATH SCORING ---
+            'Engineering_30_A': { FCS: 1, OSS: 1, FHS: -1 },
+            'Engineering_30_B': { FHS: 1, MTS: 1 },
+            'Engineering_31_A': { FCS: -1, OSS: 1 },
+            'Engineering_31_B': { FCS: 1, OSS: -1 },
+            'Engineering_32_A': { FCS: 1, FHS: -1 },
+            'Engineering_32_B': { FHS: 2, MTS: 1 },
+            'Engineering_32_C': { OSS: -1, FHS: 1 },
+            'Engineering_33_A': { OSS: 2 },
+            'Engineering_33_B': { MTS: 2 },
+            'Engineering_33_C': { OSS: 1, FHS: 1 },
+            'Engineering_34_A': { FCS: 1, OSS: -1 },
+            'Engineering_34_B': { OSS: 1, MTS: -1 },
+            'Engineering_35_A': { OSS: 2, FHS: -1 },
+            'Engineering_35_B': { FCS: -1, OSS: -2, MTS: 1 },
+            'Engineering_36_A': { OSS: 1, FHS: -1, MTS: 1 },
+            'Engineering_36_B': { OSS: -1, FHS: 1, MTS: -1 },
+            'Engineering_37_A': { OSS: 1, MTS: 1 },
+            'Engineering_37_B': { FHS: -2, MTS: 2 },
+            'Engineering_38_A': { FCS: 1, OSS: -1 },
+            'Engineering_38_B': { OSS: 1, FHS: -1 },
+        };
+
+        const slides = {
+            // --- SLIDE 0: INTRODUCTION (New) ---
+            'start': {
+                title: 'Why This Game Exists',
+                story: `Entrepreneurship in Egypt often looks glamorous—pitch decks, accelerators, and polished LinkedIn posts. During my work at Banque Misr, supporting startups across different sectors, I saw a very different reality. Founders navigate family pressure, financial instability, gender bias, regulatory hurdles, and the daily chaos of building something from scratch.
+                <br><br>
+                This game grew out of those experiences. It reflects real conversations with founders, genuine financial challenges, and the behind-the-scenes struggles that rarely make it into public success stories.
+                <br><br>
+                Startup Quest blends my time working directly with startups at Banque Misr with research on gender dynamics, capital access, and survival patterns in the Egyptian ecosystem. It recreates the emotional, financial, and operational decisions founders must make every day.
+                <br><br>
+                In this simulation, you step into the shoes of a female founder and face the same choices many entrepreneurs encounter. The path you choose—and the mindset you bring—will determine your startup’s final outcome.`,
+                choices: [
+                    { text: '🎮 Continue →', next: 'title_screen' }
+                ]
+            },
+            
+            // --- SLIDE 1: TITLE SCREEN (Renamed from 'start') ---
+            'title_screen': {
+                title: 'Startup Quest: The Female Founder Journey',
+                story: 'Choose your path. Build your startup. Shape your destiny. ',
+                choices: [
+                    { text: 'Start Game →', next: 'character' }
+                ]
+            },
+            // --- SLIDE 2: CHARACTER ---
+            'character': {
+                title: 'Choose your character:',
+                story: '',
+                choices: [
+                    { text: 'Female Founder →', next: 'major' }
+                ]
+            },
+            // --- SLIDE 3: MAJOR ---
+            'major': {
+                title: 'Select a founding background:',
+                story: '',
+                choices: [
+                    { text: 'Business Founder (Focus on market, finance, strategy)', next: '20', path: 'Business' },
+                    { text: 'Engineer Founder (Focus on product, R&D, operations)', next: '30', path: 'Engineering' }
+                ]
+            },
+
+            // =================================
+            // ⭐⭐⭐ BUSINESS PATH (20-28)
+            // =================================
+
+            // --- SCENARIO 1 (20) ---
+            '20': {
+                title: 'Scenario 1: Identifying the Gap',
+                story: 'You notice that Egyptian youth struggle to track expenses and avoid impulse spending. You see a real opportunity to solve an everyday problem and build something meaningful.',
+                choices: [
+                    { text: 'A — Build a simple budgeting app', next: '20A', scoreKey: 'Business_20_A' },
+                    { text: 'B — Build a regulated fintech platform', next: '20B', scoreKey: 'Business_20_B' }
+                ],
+                path: 'Business',
+            },
+            '20A': {
+                feedback: 'Your app is lightweight, cheap to build, and quick to validate. Users immediately show interest because it solves a direct problem without complexity. The limitation? It has smaller long-term revenue potential and many competitors.',
+                continue: '21'
+            },
+            '20B': {
+                feedback: 'Your idea becomes ambitious and scalable — something investors love. However, fintech in Egypt requires strict compliance, a regulated license, and strong technical talent that is expensive. Your burn rate will be higher.',
+                continue: '21'
+            },
+
+            // --- SCENARIO 2 (21) ---
+            '21': {
+                title: 'Scenario 2: Family Negotiation',
+                story: 'Your father tells you: “Startup eh? L2a tb3an… join the family business first for stability.” You must decide between stability and momentum.',
+                choices: [
+                    { text: 'A — Join temporarily', next: '21A', scoreKey: 'Business_21_A' },
+                    { text: 'B — Decline and focus fully on your startup', next: '21B', scoreKey: 'Business_21_B' }
+                ]
+            },
+            '21A': {
+                feedback: 'You gain discipline, organizational skills, and exposure to business processes. However, you lose 2–3 months of critical momentum — which slows your product launch.',
+                continue: '22'
+            },
+            '21B': {
+                feedback: 'You protect your time, keep your creative energy high, and push your startup forward. But family pressure intensifies — and they now see your choice as a “risky” rebellion.',
+                continue: '22'
+            },
+
+            // --- SCENARIO 3 (22) ---
+            '22': {
+                title: 'Scenario 3: Loan Reality Check',
+                story: 'You need capital, but the bank says the only way is to use your car and house as collateral. This is a huge emotional and financial risk.',
+                choices: [
+                    { text: 'A — Risk your own car and house as collateral', next: '22A', scoreKey: 'Business_22_A' },
+                    { text: 'B — Decline the loan and rely on your personal savings', next: '22B', scoreKey: 'Business_22_B' }
+                ]
+            },
+            '22A': {
+                feedback: 'This is a bold power move — one that shows complete belief in your idea. But it places your personal security on the line. If the startup fails, you lose everything. Stress increases but motivation skyrockets.',
+                continue: '23'
+            },
+            '22B': {
+                feedback: 'You protect your personal assets and mental safety. However, your cash runway becomes short, meaning fewer marketing opportunities, a smaller team, and slower product development.',
+                continue: '23'
+            },
+
+            // --- SCENARIO 4 (23) ---
+            '23': {
+                title: 'Scenario 4: Accelerator Interview',
+                story: 'You pitch in front of multiple investors and accelerators. They challenge you aggressively: “Who will build your product? You’re not technical enough.” You must choose your strategy.',
+                choices: [
+                    { text: 'A — Learn basic tech + pay a technician high wages', next: '23A', scoreKey: 'Business_23_A' },
+                    { text: 'B — Outsource everything', next: '23B', scoreKey: 'Business_23_B' }
+                ]
+            },
+            '23A': {
+                feedback: 'Investors love your willingness to learn and understand your product. It builds your credibility. But learning basics delays your MVP, and hiring a technician at high cost shrinks your financial runway.',
+                continue: '24'
+            },
+            '23B': {
+                feedback: 'Your MVP becomes fast and polished — outsourcing gives immediate speed. But vendor dependency increases long-term costs dramatically, and you lose control over the product’s technical core.',
+                continue: '24'
+            },
+
+            // --- SCENARIO 5 (24) ---
+            '24': {
+                title: 'Scenario 5: Choose Your Co-Founder',
+                story: 'You decide it’s time to bring in a co-founder to strengthen your startup. Each potential partner brings a completely different direction and future for the company.',
+                choices: [
+                    { text: 'A — Tech genius (helps build strong technical infrastructure)', next: '24A', scoreKey: 'Business_24_A' },
+                    { text: 'B — Sales powerhouse (helps sell your business to clients)', next: '24B', scoreKey: 'Business_24_B' },
+                    { text: 'C — Finance strategist (helps predict accurate forecasts)', next: '24C', scoreKey: 'Business_24_C' }
+                ]
+            },
+            '24A': {
+                feedback: 'Your technology becomes solid and scalable. Your product reliability improves dramatically and you can now build features faster. But tech-driven founders may prioritize architecture over deadlines, slowing down business development.',
+                continue: '25'
+            },
+            '24B': {
+                feedback: 'You gain immediate traction. Clients trust your persuasive co-founder, and revenue starts earlier than expected. But the product may lag behind the aggressive sales pipeline, increasing pressure on your technical team.',
+                continue: '25'
+            },
+            '24C': {
+                feedback: 'Your forecasting, cashflow, and investor pitches become significantly stronger. Your business looks stable and fundable. But you lack strong support in product and sales, which increases your personal workload.',
+                continue: '25'
+            },
+
+            // --- SCENARIO 6 (25) ---
+            '25': {
+                title: 'Scenario 6: Investor Bias',
+                story: 'During a meeting, an investor says: “Fintech is tough… we usually prefer male-led teams.”',
+                choices: [
+                    { text: 'A — Challenge the bias', next: '25A', scoreKey: 'Business_25_A' },
+                    { text: 'B — Ignore the comment', next: '25B', scoreKey: 'Business_25_B' }
+                ]
+            },
+            '25A': {
+                feedback: 'You speak calmly and assertively, showing professionalism. Some investors admire your confidence and resilience. However, you may lose the biased investor because they feel challenged.',
+                continue: '26'
+            },
+            '25B': {
+                feedback: 'You protect the relationship and keep the discussion moving smoothly so that you secure the investment. But internally, you feel uncomfortable, and ignoring bias reinforces harmful norms. Your confidence dips slightly.',
+                continue: '26'
+            },
+
+            // --- SCENARIO 7 (26) ---
+            '26': {
+                title: 'Scenario 7: Sudden Market Shock',
+                story: 'A currency devaluation hits Egypt. The suppliers of essential tech hardware raise prices by 30%.',
+                choices: [
+                    { text: 'A — Raise your product prices', next: '27A', scoreKey: 'Business_26_A' },
+                    { text: 'B — Keep your prices stable', next: '27B', scoreKey: 'Business_26_B' }
+                ]
+            },
+            '27A': {
+                feedback: 'You protect your margins and ensure your company can survive the economic shock. But your customer acquisition slows dramatically, as price-sensitive clients hesitate.',
+                continue: '28'
+            },
+            '27B': {
+                feedback: 'Your user base grows, and people appreciate your stability during inflation. But your profits shrink significantly, and your remaining runway becomes less.',
+                continue: '28'
+            },
+
+            // --- SCENARIO 8 (28) ---
+            '28': {
+                title: 'Scenario 8: Chief Technology Officer Ultimatum',
+                story: 'Your Chief Technology Officer threatens to quit unless you dramatically increase their salary.',
+                choices: [
+                    { text: 'A — Offer equity instead of salary', next: '28A', scoreKey: 'Business_28_A' },
+                    { text: 'B — Replace the CTO', next: '28B', scoreKey: 'Business_28_B' }
+                ],
+                isFinalScenario: true
+            },
+            '28A': {
+                feedback: 'Your CTO feels truly valued and becomes far more committed. Your product roadmap becomes stable and long-term, but your own ownership percentage decreases so there are less returns for you.',
+                continue: '29' // Triggers ending calculation
+            },
+            '28B': {
+                feedback: 'You avoid salary pressure and keep equity. But losing a CTO disrupts development, delays product milestones, and increases operational stress.',
+                continue: '29' // Triggers ending calculation
+            },
+
+            // =================================
+            // ⭐ ENGINEERING PATH (30-38)
+            // =================================
+
+            // --- SCENARIO 1 (30) ---
+            '30': {
+                title: 'Scenario 1: The Idea (Energy-Saving Device)',
+                story: 'You’re an engineering graduate obsessed with sustainability. You design an energy-saving smart device that can reduce electricity consumption in Egyptian homes and small factories.',
+                choices: [
+                    { text: 'A — Build a physical hardware prototype', next: '30A', scoreKey: 'Engineering_30_A' },
+                    { text: 'B — Start with a software-only simulation', next: '30B', scoreKey: 'Engineering_30_B' }
+                ],
+                path: 'Engineering',
+            },
+            '30A': {
+                feedback: 'You jump straight into building a real device. This impresses potential partners and proves your solution is technically possible. However, hardware components are expensive, and every mistake costs money.',
+                continue: '31'
+            },
+            '30B': {
+                feedback: 'You simulate energy savings with a software model. It’s cheaper and easier to iterate. But some investors and factories still say: “3ayzeen nshoof 7aga odmna” — they want a physical product.',
+                continue: '31'
+            },
+
+            // --- SCENARIO 2 (31) ---
+            '31': {
+                title: 'Scenario 2: Factory Sexism',
+                story: 'You visit a large factory in Embaba to pitch your solution. The manager barely looks at you and says: “Mafeesh ragel ma3aki? Ehna bas bentklm m3 regala ya 2nesa.”',
+                choices: [
+                    { text: 'A — Bring a male colleague next time to help close the deal', next: '31A', scoreKey: 'Engineering_31_A' },
+                    { text: 'B — Refuse and switch to a more respectful supplier/partner', next: '31B', scoreKey: 'Engineering_31_B' }
+                ]
+            },
+            '31A': {
+                feedback: 'Bringing a male colleague speeds up the conversation and you move closer to a deal. But you feel frustrated that your expertise wasn’t enough on its own.',
+                continue: '32'
+            },
+            '31B': {
+                feedback: 'You walk away and look for a more professional partner. It costs time, but aligns with your values. Your path becomes harder now, but more self-respecting.',
+                continue: '32'
+            },
+
+            // --- SCENARIO 3 (32) ---
+            '32': {
+                title: 'Scenario 3: Funding Needs',
+                story: 'You need money to move from prototype/pilot to small-scale production.',
+                choices: [
+                    { text: 'A — Self-fund with your own savings', next: '32A', scoreKey: 'Engineering_32_A' },
+                    { text: 'B — Pitch to angel investors', next: '32B', scoreKey: 'Engineering_32_B' },
+                    { text: 'C — Take a bank loan', next: '32C', scoreKey: 'Engineering_32_C' }
+                ]
+            },
+            '32A': {
+                feedback: 'You keep full control and full equity. But your savings are limited, so every decision feels high-stress and may affect your future family.',
+                continue: '33'
+            },
+            '32B': {
+                feedback: 'Angels bring capital, credibility, and connections to industrial clients. However, they now own a share of your company and expect growth thus your return decreases.',
+                continue: '33'
+            },
+            '32C': {
+                feedback: 'The loan gives you immediate capital to build inventory. But monthly principal and interest create constant pressure. Missing targets is now more dangerous and may cost you to lose your house which you placed as collateral.',
+                continue: '33'
+            },
+
+            // --- SCENARIO 4 (33) ---
+            '33': {
+                title: 'Scenario 4: Co-Founder Choice',
+                story: 'You decide you can’t do this alone and want a co-founder.',
+                choices: [
+                    { text: 'A — Hardware engineer (deep R&D, circuits, components)', next: '33A', scoreKey: 'Engineering_33_A' },
+                    { text: 'B — Business strategist (sales, pricing, partnerships)', next: '33B', scoreKey: 'Engineering_33_B' },
+                    { text: 'C — Manufacturing expert (production lines, quality control)', next: '33C', scoreKey: 'Engineering_33_C' }
+                ]
+            },
+            '33A': {
+                feedback: 'Your product becomes technically superior. You can iterate faster and solve complex engineering problems. But you may struggle with sales, partnerships, and storytelling.',
+                continue: '34'
+            },
+            '33B': {
+                feedback: 'You gain someone who speaks the language of investors and clients. Deals and pilots become easier to close. However, product innovation might lag if you don’t also strengthen the technical side.',
+                continue: '34'
+            },
+            '33C': {
+                feedback: 'Production becomes smoother, with better cost control and quality. But without strong business or R&D leadership, scaling beyond a certain point may be hard.',
+                continue: '34'
+            },
+
+            // --- SCENARIO 5 (34) ---
+            '34': {
+                title: 'Scenario 5: Night Visit',
+                story: 'A factory manager offers to meet at 11 PM to see your prototype in action when machines are off and power usage is easy to measure.',
+                choices: [
+                    { text: 'A — Go alone at night to the site', next: '34A', scoreKey: 'Engineering_34_A' },
+                    { text: 'B — Insist on rescheduling with your team present in daytime', next: '34B', scoreKey: 'Engineering_34_B' }
+                ]
+            },
+            '34A': {
+                feedback: 'You impress the manager with your dedication, and the test goes well. But going alone as a girl late at night was risky and could have put your safety in danger.',
+                continue: '35'
+            },
+            '34B': {
+                feedback: 'You maintain personal safety and professionalism. The manager is slightly annoyed about rescheduling, and the process moves slower.',
+                continue: '35'
+            },
+
+            // --- SCENARIO 6 (35) ---
+            '35': {
+                title: 'Scenario 6: Prototype Overheats',
+                story: 'During a trial, your device overheats after prolonged use.',
+                choices: [
+                    { text: 'A — Halt the rollout and redesign the hardware', next: '35A', scoreKey: 'Engineering_35_A' },
+                    { text: 'B — Ship anyway with a warning, to avoid delays', next: '35B', scoreKey: 'Engineering_35_B' }
+                ]
+            },
+            '35A': {
+                feedback: 'You pause everything to redesign. This protects your reputation and users’ safety. However, the delay and redesign cost you money and time.',
+                continue: '36'
+            },
+            '35B': {
+                feedback: 'You decide to move ahead, hoping issues won’t be severe. At first, clients are impressed, but any failure now could damage your brand badly.',
+                continue: '36'
+            },
+
+            // --- SCENARIO 7 (36) ---
+            '36': {
+                title: 'Scenario 7: Regulations',
+                story: 'There is a new regulation for devices impacting energy infrastructure.',
+                choices: [
+                    { text: 'A — Apply for full certification and compliance', next: '36A', scoreKey: 'Engineering_36_A' },
+                    { text: 'B — Market the product as “pilot / demo only” to avoid long approval processes', next: '36B', scoreKey: 'Engineering_36_B' }
+                ]
+            },
+            '36A': {
+                feedback: 'You gain long-term stability and trust from larger clients. Compliance cost and time hurt your short-term finances.',
+                continue: '37'
+            },
+            '36B': {
+                feedback: 'You move fast and start pilots with flexible clients. But some corporates refuse to work with you until you’re officially certified.',
+                continue: '37'
+            },
+
+            // --- SCENARIO 8 (37) ---
+            '37': {
+                title: 'Scenario 8: Chinese Competitor Appears',
+                story: 'A cheap imported product from China appears on the market offering a similar promise.',
+                choices: [
+                    { text: 'A — Compete through higher quality and reliability', next: '37A', scoreKey: 'Engineering_37_A' },
+                    { text: 'B — Compete through aggressive pricing', next: '37B', scoreKey: 'Engineering_37_B' }
+                ]
+            },
+            '37A': {
+                feedback: 'You focus on durability, accuracy, and after-sales service. You attract clients who care about long-term savings, not just price.',
+                continue: '38'
+            },
+            '37B': {
+                feedback: 'You lower prices aggressively to keep up. Sales rise quickly, but your profit margin becomes dangerously thin.',
+                continue: '38'
+            },
+
+            // --- SCENARIO 8 (38) ---
+            '38': {
+                title: 'Scenario 8: Engineer Quits',
+                story: 'Your key engineer leaves, feeling overworked and underpaid.',
+                choices: [
+                    { text: 'A — Hire a new experienced engineer quickly', next: '38A', scoreKey: 'Engineering_38_A' },
+                    { text: 'B — Promote and train a junior engineer', next: '38B', scoreKey: 'Engineering_38_B' }
+                ],
+                isFinalScenario: true
+            },
+            '38A': {
+                feedback: 'You find a skilled engineer who can plug the gap fast. But onboarding is bumpy, and their style may clash with the existing team.',
+                continue: '39' // Triggers ending calculation
+            },
+            '38B': {
+                feedback: 'You invest in a junior engineer who is loyal and eager to grow. It takes time for them to reach full productivity, slowing product development in the short term.',
+                continue: '39' // Triggers ending calculation
+            },
+
+            // =================================
+            // ⭐ ENDINGS (29/39)
+            // =================================
+
+            // Business Endings
+            '29A': { title: 'FINALE: High Growth', path: 'Business', color: 'text-green-400', emoji: '🟢', narrative: 'The risks paid off. You have built a strong product, secured crucial regulatory compliance, earned investor trust, and cultivated a loyal team. Your startup is a market leader, scaling rapidly and proving that female leadership is a powerful asset in the Egyptian fintech space.' },
+            '29B': { title: 'FINALE: Slow Growth', path: 'Business', color: 'text-yellow-400', emoji: '🟡', narrative: 'You achieved a stable user base and built a respectable product, but aggressive competition and internal struggles kept the revenue low. You have a solid, profitable niche business, but the "unicorn" dream remains just out of reach. You are growing slowly but surely.' },
+            '29C': { title: 'FINALE: Survival', path: 'Business', color: 'text-orange-400', emoji: '🟠', narrative: 'It’s a constant, exhausting battle. You keep afloat, having survived financial shocks and team turnover, but cash flow remains tight. Your resilience is unmatched, but you must find a way to shift from survival mode to scaling before burnout sets in.' },
+            '29D': { title: 'FINALE: Failure', path: 'Business', color: 'text-red-400', emoji: '🔴', narrative: 'The combined pressure from financial risk, operational instability, and family pressure was too much. The startup collapses. You walk away with a painful financial loss but invaluable wisdom about market, finance, and leadership. You are ready to restart better.' },
+
+            // Engineering Endings
+            '39A': { title: 'FINALE: High Growth', path: 'Engineering', color: 'text-green-400', emoji: '🟢', narrative: 'Your device becomes a market leader due to its superior quality and compliance. You secure big contracts with factories and commercial centers, scale manufacturing efficiently, and begin expanding beyond Egypt. Your technical vision has made a measurable impact on energy consumption.' },
+            '39B': { title: 'FINALE: Slow Growth', path: 'Engineering', color: 'text-yellow-400', emoji: '🟡', narrative: 'You have built a solid niche product that is reliable and profitable, but high compliance costs and competition prevent explosive growth. Your startup becomes a respectable specialized engineering firm known for its integrity and high-quality solutions, growing slowly but steadily.' },
+            '39C': { title: 'FINALE: Survival', path: 'Engineering', color: 'text-orange-400', emoji: '🟠', narrative: 'Your startup survives, but it’s a constant battle against cost pressures and technical hiccups. Sometimes clients are happy, sometimes products fail. You stay in the game, but the exhausting effort of maintaining both product quality and market share takes a heavy toll.' },
+            '39D': { title: 'FINALE: Failure', path: 'Engineering', color: 'text-red-400', emoji: '🔴', narrative: 'Competition, manufacturing costs, and market risks overwhelmed the operation. You shut it down. You walk away with deep technical knowledge, invaluable lessons in supply chain and business, and the certainty that you can lead better next time.' },
+        };
+
+        // --- Core Game Logic ---
+
+        function renderScoreboard() {
+            let html = '<div class="mt-4 pt-4 border-t border-gray-700">';
+            // Removed "(Hidden)" as requested
+            html += '<p class="text-sm font-bold text-indigo-400 mb-2">Current Status</p>'; 
+            html += '<div class="grid grid-cols-2 gap-2 text-xs">';
+            for (const key in scores) {
+                const value = scores[key];
+                const color = value > 0 ? 'text-green-500' : value < 0 ? 'text-red-500' : 'text-gray-500';
+                html += `<div class="p-2 bg-gray-900 rounded-md"><strong>${scoreLabels[key]}:</strong> <span class="${color} font-mono">${value}</span></div>`;
+            }
+            html += '</div></div>';
+            return html;
+        }
+
+        function getEnding() {
+            const path = currentPath;
+            if (path === 'Business') return getBusinessEnding();
+            if (path === 'Engineering') return getEngineeringEnding();
+            return 'start';
+        }
+
+        function getBusinessEnding() {
+            const scoreValues = Object.values(scores);
+            const positiveCount = scoreValues.filter(s => s >= 1).length;
+            const highPositiveCount = scoreValues.filter(s => s >= 2).length;
+            const highNegativeCount = scoreValues.filter(s => s <= -2).length;
+
+            if (highPositiveCount >= 3) {
+                return '29A'; // High Growth
+            }
+            if (positiveCount >= 2 && highNegativeCount === 0) {
+                return '29B'; // Slow Growth
+            }
+            if (positiveCount >= 1 && highNegativeCount >= 1) {
+                return '29C'; // Survival
+            }
+            return '29D'; // Failure
+        }
+
+        function getEngineeringEnding() {
+            const scoreValues = Object.values(scores);
+            const positiveCount = scoreValues.filter(s => s >= 1).length;
+            const highPositiveCount = scoreValues.filter(s => s >= 2).length;
+            const highNegativeCount = scoreValues.filter(s => s <= -2).length;
+
+            if (highPositiveCount >= 3) {
+                return '39A'; // High Growth
+            }
+            if (positiveCount >= 2 && highNegativeCount === 0) {
+                return '39B'; // Slow Growth
+            }
+            if (positiveCount >= 1 && highNegativeCount >= 1) {
+                return '39C'; // Survival
+            }
+            return '39D'; // Failure
+        }
+
+        function applyScores(scoreKey) {
+            const changes = scoreChanges[scoreKey];
+            if (!changes) return;
+
+            console.log(`Applying score changes for: ${scoreKey}`, changes);
+
+            for (const key in changes) {
+                scores[key] += changes[key];
+            }
+            console.log('New Scores:', scores);
+        }
+
+        function makeChoice(currentSlideKey, choiceIndex) {
+            const currentSlide = slides[currentSlideKey];
+            const choice = currentSlide.choices[choiceIndex];
+
+            if (choice.path) {
+                currentPath = choice.path;
+                // If the user selects a path (Business or Engineering), reset scores
+                scores = { FCS: 0, OSS: 0, FHS: 0, MTS: 0 };
+            }
+
+            if (choice.scoreKey) {
+                // Apply scores immediately upon making the choice
+                applyScores(choice.scoreKey);
+            }
+            
+            // Pass the current slide's title to renderSlide
+            // This will be used by the outcome slide
+            renderSlide(choice.next, currentSlide.title);
+        }
+
+        function handleContinue(outcomeSlideKey) {
+            const outcomeSlide = slides[outcomeSlideKey];
+            const nextKey = outcomeSlide.continue;
+
+            if (nextKey === '29' || nextKey === '39') {
+                const endingKey = getEnding();
+                renderSlide(endingKey);
+            } else {
+                // Transition to the next scenario slide
+                renderSlide(nextKey);
+            }
+        }
+
+        // Update renderSlide to accept and use a parentTitle
+        function renderSlide(slideKey, parentTitle = null) {
+            const slide = slides[slideKey];
+            const gameContent = document.getElementById('game-content');
+
+            if (!slide) {
+                gameContent.innerHTML = `<h2 class="text-xl text-red-500">Error: Slide ${slideKey} not found.</h2>`;
+                return;
+            }
+
+            // Use the slide's own title, or the parent's title if it's an outcome slide
+            const displayTitle = slide.title || parentTitle || 'Startup Quest';
+
+            let html = `
+                <h1 class="text-3xl md:text-4xl font-extrabold text-indigo-400 mb-4">${displayTitle}</h1>
+                <p class="text-lg text-gray-300 mb-6 leading-relaxed">${slide.story || ''}</p>
+            `;
+
+            // Render Choices (Scenario Slides)
+            if (slide.choices) {
+                // ONLY add the "Choices:" header if it's NOT the start slide
+                if (slideKey !== 'start') {
+                    html += '<h2 class="text-2xl font-semibold text-gray-200 mb-4">Choices:</h2>';
+                }
+                slide.choices.forEach((choice, index) => {
+                    // CORRECTED: Ensure class attribute is correctly closed
+                    html += `<button class="choice-btn" onclick="makeChoice('${slideKey}', ${index})">
+                        ${choice.text}
+                    </button>`;
+                });
+            }
+            // Render Feedback (Outcome Slides)
+            else if (slide.feedback) {
+                html += `
+                    <h2 class="text-2xl font-semibold text-gray-200 mb-4">Outcome:</h2>
+                    <div class="feedback bg-gray-800 rounded-lg p-4">
+                        <p>${slide.feedback}</p>
+                    </div>
+                    <button class="btn mt-6" onclick="handleContinue('${slideKey}')">
+                        Continue →
+                    </button>
+                `;
+            }
+            // Render Endings (Finale Slides)
+            else if (slide.narrative) {
+                html += `
+                    <h2 class="text-3xl font-extrabold ${slide.color} mb-4">${slide.emoji} ${slide.title} ${slide.emoji}</h2>
+                    <div class="p-6 rounded-xl bg-gray-800 border-2 border-indigo-600 shadow-xl">
+                        <p class="text-xl leading-relaxed">${slide.narrative}</p>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-200 mt-8 mb-4 border-t pt-4 border-gray-700">Final Score Summary:</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        ${Object.keys(scores).map(key => {
+                            const value = scores[key];
+                            const colorClass = value >= 2 ? 'bg-green-700' : value >= 0 ? 'bg-yellow-700' : 'bg-red-700';
+                            return `
+                                <div class="${colorClass} p-3 rounded-xl text-center shadow-inner">
+                                    <p class="text-xs text-gray-200">${scoreLabels[key]}</p>
+                                    <p class="text-2xl font-bold text-white">${value}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <button class="btn mt-8" onclick="renderSlide('start')">
+                        Play Again
+                    </button>
+                `;
+            }
+            
+            // Render Scoreboard only after a path is chosen
+            if (currentPath && !slide.narrative) {
+                 html += renderScoreboard();
+            }
+
+            gameContent.innerHTML = html;
+        }
+
+        // --- Start Game on Load ---
+        window.onload = () => { // Fixed the arrow function syntax here
+            renderSlide('start');
+        };
+
+    </script>
+
+</body>
+</html>
